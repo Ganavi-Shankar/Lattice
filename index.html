@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lattice Bounds Visualizer — VTU BCS405A</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── HEADER ──────────────────────────────────────────────── -->
+  <header class="app-header">
+    <div class="header-left">
+      <span class="header-icon">⬡</span>
+      <div>
+        <h1>Lattice Bounds Visualizer</h1>
+        <p class="header-sub">BCS405A — Discrete Mathematical Structures | Module 3 | VTU 4th Sem</p>
+      </div>
+    </div>
+    <div class="header-examples">
+      <span class="examples-label">Quick Examples:</span>
+      <button class="example-btn" data-ex="ex1">D₃₀  A={6,10,15}</button>
+      <button class="example-btn" data-ex="ex2">P({1,2,3})</button>
+      <button class="example-btn" data-ex="ex3">D₁₂ Lattice</button>
+    </div>
+  </header>
+
+  <!-- ── STATUS BAR ──────────────────────────────────────────── -->
+  <div id="status-bar" class="status-bar" style="display:none"></div>
+
+  <!-- ── MAIN 3-PANEL LAYOUT ────────────────────────────────── -->
+  <main class="app-main">
+
+    <!-- LEFT PANEL: Input -->
+    <section class="panel panel-input">
+      <h2 class="panel-title">📥 Poset Input</h2>
+
+      <!-- Mode Tabs -->
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="divisibility">Divisibility</button>
+        <button class="mode-tab" data-mode="powerset">Power Set</button>
+        <button class="mode-tab" data-mode="custom">Custom</button>
+      </div>
+
+      <!-- Divisibility Panel -->
+      <div id="panel-divisibility" class="mode-panel">
+        <p class="mode-desc">
+          Builds <strong>Dₙ</strong> — all positive divisors of n — under divisibility (a | b).
+          <br><em>Example: n=30 → D₃₀ = {1,2,3,5,6,10,15,30}</em>
+        </p>
+        <label class="input-label">Enter n:</label>
+        <input type="number" id="input-n" class="input-field" value="30" min="1" max="1000" />
+      </div>
+
+      <!-- Power Set Panel -->
+      <div id="panel-powerset" class="mode-panel" style="display:none">
+        <p class="mode-desc">
+          Builds <strong>P(S)</strong> — all subsets of S — under ⊆ (subset relation).
+          <br><em>Example: {a,b,c} → 8 subsets, Join=∪, Meet=∩</em>
+        </p>
+        <label class="input-label">Enter set elements (comma-separated, max 4):</label>
+        <input type="text" id="input-set" class="input-field" value="a,b,c" placeholder="a,b,c" />
+      </div>
+
+      <!-- Custom Panel -->
+      <div id="panel-custom" class="mode-panel" style="display:none">
+        <p class="mode-desc">Enter your own elements and order relation pairs.</p>
+        <label class="input-label">Elements (comma-separated):</label>
+        <input type="text" id="input-elements" class="input-field" placeholder="a,b,c,d" />
+        <label class="input-label">Order pairs — one per line (format: a&lt;=b):</label>
+        <textarea id="input-pairs" class="input-field input-textarea"
+          placeholder="a<=b&#10;a<=c&#10;b<=d&#10;c<=d&#10;a<=d"></textarea>
+        <p class="mode-note">⚠ Do not enter reflexive pairs (a&lt;=a) — added automatically.</p>
+      </div>
+
+      <button id="btn-build" class="btn btn-primary">⚙ Build Poset</button>
+
+      <!-- Subset Selector -->
+      <div id="subset-section" style="display:none">
+        <div class="divider"></div>
+        <h3 class="section-subtitle">📌 Select Subset A</h3>
+        <p class="mode-desc">Choose elements to form subset A for bound computation.</p>
+        <div id="subset-checkboxes" class="checkbox-grid"></div>
+        <div class="btn-row">
+          <button id="btn-compute" class="btn btn-accent">🔍 Compute Bounds</button>
+          <button id="btn-lattice" class="btn btn-outline">🏗 Check Lattice</button>
+        </div>
+      </div>
+
+      <!-- Lattice Result -->
+      <div id="lattice-result" class="lattice-result" style="display:none"></div>
+    </section>
+
+    <!-- CENTER PANEL: Hasse Diagram -->
+    <section class="panel panel-diagram">
+      <h2 class="panel-title">📊 Hasse Diagram</h2>
+      <div id="hasse-container" class="hasse-container"></div>
+      <div class="diagram-legend">
+        <div class="legend-row">
+          <span class="dot" style="background:#63b3ed"></span> Subset A
+          <span class="dot" style="background:#fc8181"></span> Upper Bounds
+          <span class="dot" style="background:#48bb78"></span> Lower Bounds
+          <span class="dot" style="background:#f6e05e"></span> LUB
+          <span class="dot" style="background:#b794f4"></span> GLB
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Results -->
+    <section class="panel panel-results">
+      <h2 class="panel-title">📋 Results</h2>
+
+      <div id="upper-bounds-card" class="result-card" style="display:none">
+        <div class="result-label">🔴 Upper Bounds</div>
+        <div class="result-value color-red"></div>
+        <div class="result-def">All x ∈ P where a ≤ x for every a ∈ A</div>
+      </div>
+
+      <div id="lower-bounds-card" class="result-card" style="display:none">
+        <div class="result-label">🟢 Lower Bounds</div>
+        <div class="result-value color-green"></div>
+        <div class="result-def">All x ∈ P where x ≤ a for every a ∈ A</div>
+      </div>
+
+      <div id="lub-card" class="result-card" style="display:none">
+        <div class="result-label">🟡 LUB (Join  ∨)</div>
+        <div class="result-value color-gold"></div>
+        <div class="result-def">Smallest upper bound — sup(A)</div>
+      </div>
+
+      <div id="glb-card" class="result-card" style="display:none">
+        <div class="result-label">🟣 GLB (Meet  ∧)</div>
+        <div class="result-value color-purple"></div>
+        <div class="result-def">Largest lower bound — inf(A)</div>
+      </div>
+
+      <!-- Step-by-step solution -->
+      <div id="steps-panel" class="steps-panel" style="display:none">
+        <h3 class="section-subtitle">📖 Step-by-Step Solution</h3>
+        <pre id="steps-content" class="steps-content"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── FOOTER ──────────────────────────────────────────────── -->
+  <footer class="app-footer">
+    BCS405A — Discrete Mathematical Structures | Module 3: Relations &amp; Lattice Bounds | VTU 4th Semester
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

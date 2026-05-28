@@ -1,0 +1,22 @@
+{
+  "hooks": [
+    {
+      "name": "Validate Math on Save",
+      "enabled": true,
+      "when": {
+        "type": "fileEdited",
+        "patterns": ["src/*.js"]
+      },
+      "instructions": "When any file in src/ is saved, check that: (1) all exported functions have a MATH comment explaining the mathematical definition, (2) no function is missing a return statement, (3) the bounds.js result object always contains upperBounds, lowerBounds, lub, glb, and steps fields. Report any issues found."
+    },
+    {
+      "name": "Sync Spec Tasks",
+      "enabled": true,
+      "when": {
+        "type": "fileEdited",
+        "patterns": [".kiro/specs/*.md"]
+      },
+      "instructions": "When the spec file is updated, check that all Tasks listed in the spec have corresponding source files created. If a task says 'Create poset.js' but the file does not exist in src/, remind the developer to create it."
+    }
+  ]
+}
